@@ -10,6 +10,16 @@ if [[ -z "$URL" || "$URL" == "null" ]]; then
   exit 1
 fi
 
+FILENAME=$(basename "$URL")
+
+# Remove any cached LineageOS zip for this device that doesn't match the latest filename
+find . -maxdepth 1 -name "lineage-*-${DEVICE}*.zip" ! -name "$FILENAME" -exec rm -f {} +
+
+if [[ -f "$FILENAME" ]]; then
+  cecho GREEN "Latest Lineage OS ($FILENAME) already exists in cache."
+  exit 0
+fi
+
 cecho YELLOW "Attempting to download Lineage OS for '${DEVICE}'..."
 
 if ! wget -c "$URL"; then
