@@ -1,0 +1,63 @@
+name: 'Setup Kernel Build Environment'
+description: 'Frees disk space, configures ccache, caches LineageOS ROM, and clones kernel source'
+
+inputs:
+  branch:
+    description: 'Kernel git branch to clone (leave empty for default branch)'
+    required: false
+    default: ''
+  device:
+    description: 'LineageOS device codename'
+    required: false
+    default: 'lemonadep'
+
+outputs:
+  lineage-filename:
+    description: 'Latest LineageOS zip filename'
+    value: ${{ steps.lineage-meta.outputs.filename }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Free up disk space
+      uses: jlumbroso/free-disk-space@main
+      with:
+        tool-cache: true
+        android: true
+        dotnet: true
+        haskell: true
+
+    - name: Setup ccache
+      uses: hendrikmuhs/ccache-action@v1.2
+      with:
+        key: sm8350-ccache
+        max-size: 3G
+        extra-args: compiler_check=content
+
+    - name: Get latest LineageOS filename
+      id: lineage-meta
+      shell: bash
+      run: |
+        URL=$(curl -s "https://download.lineageos.org/api/v1/${{ inputs.device }}/nightly/1" | jq -r '.response[0].url')
+        echo "filename=$(basename "$URL")" >> $GITHUB_OUTPUT
+
+    - name: Cache LineageOS ROM
+      id: cache-lineage
+      uses: actions/cache@v4
+      with:
+        path: lineage-*.zip
+        key: lineage-${{ inputs.device }}-${{ steps.lineage-meta.outputs.filename }}
+
+    - name: Download Lineage OS build
+      if: steps.cache-lineage.outputs.cache-hit != 'true'
+      shell: bash
+      run: bash build.sh ${{ inputs.device }}
+
+    - name: Download kernel tree
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.branch }}" ]; then
+          git clone --depth 1 https://github.com/Gamesmes90/android_kernel_oneplus_sm8350.git -b "${{ inputs.branch }}"
+        else
+          git clone --depth 1 https://github.com/Gamesmes90/android_kernel_oneplus_sm8350.git
+        fi

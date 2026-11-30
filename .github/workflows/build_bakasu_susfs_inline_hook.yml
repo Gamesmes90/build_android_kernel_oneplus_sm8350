@@ -1,6 +1,17 @@
 name: Build and Release BakaSU with SUSFS Inline Hook
+
+permissions:
+  contents: write
+  actions: write
+
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to update (leave empty to use the latest release)"
+        required: false
+        default: ""
+        type: string
   workflow_run:
     workflows: ["Build and Release"]
     types:
@@ -15,21 +26,30 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Get Version Info
+      - name: Setup kernel environment
+        id: setup-env
+        uses: ./.github/actions/setup-kernel-env
+        with:
+          branch: lineage-24.0
+
+      - name: Get Release Tag
+        env:
+          GH_TOKEN: ${{ secrets.TOKEN }}
+          MANUAL_TAG: ${{ inputs.tag }}
         run: |
-          source .github/workflows/versioning
-          echo "TAG=$VERSION-$ANDROID_VERSION-$DATE" >> $GITHUB_ENV
+          if [ -n "$MANUAL_TAG" ]; then
+            TAG="$MANUAL_TAG"
+          else
+            TAG=$(gh api "repos/Gamesmes90/android_kernel_oneplus_sm8350/releases/latest" --jq '.tag_name')
+          fi
+
+          echo "Using release tag: $TAG"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Install wiggle
         run: |
           sudo apt-get install -y wiggle
           wiggle --version
-
-      - name: Download kernel tree
-        run: git clone --depth 1 https://github.com/Gamesmes90/android_kernel_oneplus_sm8350.git -b lineage-24.0
-
-      - name: Downloade Lineage OS build
-        run: bash build.sh lemonadep
 
       - name: Set commit hash
         run: |
@@ -61,4 +81,4 @@ jobs:
           name: ${{ env.TAG }}
           files: build/kernel-oneplus-sm8350-${{ env.TAG }}-bakasu_susfs-inline-hook.zip
           token: ${{ secrets.TOKEN }}
-      
+

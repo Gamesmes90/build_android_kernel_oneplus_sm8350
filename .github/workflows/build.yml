@@ -1,7 +1,13 @@
 name: Build and Release
 
+permissions:
+  contents: write
+  actions: write
+
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * 1"
 
 jobs:
   build:
@@ -10,12 +16,10 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-      
-      - name: Download kernel tree
-        run: git clone --depth 1 https://github.com/Gamesmes90/android_kernel_oneplus_sm8350.git
 
-      - name: Downloade Lineage OS build
-        run: bash build.sh lemonadep
+      - name: Setup kernel environment
+        id: setup-env
+        uses: ./.github/actions/setup-kernel-env
       
       - name: Versioning Setup
         run: |
