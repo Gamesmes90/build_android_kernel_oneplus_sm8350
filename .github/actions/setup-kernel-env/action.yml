@@ -53,6 +53,12 @@ runs:
       shell: bash
       run: bash build.sh ${{ inputs.device }}
 
+    - name: Cache kernel toolchain
+      uses: actions/cache@v4
+      with:
+        path: ~/android/toolchain_oneplus_sm8350
+        key: sm8350-toolchain-${{ runner.os }}-${{ hashFiles('utils/toolchain_env.sh', 'scripts/toolchain_setup.sh') }}
+
     - name: Download kernel tree
       shell: bash
       run: |
