@@ -71,7 +71,7 @@ jobs:
       - name: Build the kernel
         run: |
           bash build.sh
-          mv build/kernel-oneplus-sm8350.zip build/kernel-oneplus-sm8350-${{ env.TAG }}-bakasu_susfs-inline-hook.zip
+          mv build/kernel-oneplus-sm8350.zip build/kernel-oneplus-sm8350-${{ env.TAG }}-bakasusfs.zip
       
       - name: Add to Release
         uses: softprops/action-gh-release@v3
@@ -79,6 +79,6 @@ jobs:
           repository: Gamesmes90/android_kernel_oneplus_sm8350
           tag_name: ${{ env.TAG }}
           name: ${{ env.TAG }}
-          files: build/kernel-oneplus-sm8350-${{ env.TAG }}-bakasu_susfs-inline-hook.zip
+          files: build/kernel-oneplus-sm8350-${{ env.TAG }}-bakasusfs.zip
           token: ${{ secrets.TOKEN }}
 
