@@ -20,6 +20,9 @@ jobs:
       - name: Setup kernel environment
         id: setup-env
         uses: ./.github/actions/setup-kernel-env
+        with:
+          ccache-key: sm8350-ccache-build-release
+          ccache-max-size: 3500M
       
       - name: Versioning Setup
         run: |

@@ -10,6 +10,14 @@ inputs:
     description: 'LineageOS device codename'
     required: false
     default: 'lemonadep'
+  ccache-key:
+    description: 'Namespace for the ccache cache'
+    required: false
+    default: 'sm8350-ccache'
+  ccache-max-size:
+    description: 'Maximum ccache size'
+    required: false
+    default: '3G'
 
 outputs:
   lineage-filename:
@@ -30,8 +38,8 @@ runs:
     - name: Setup ccache
       uses: hendrikmuhs/ccache-action@v1.2
       with:
-        key: sm8350-ccache
-        max-size: 3G
+        key: ${{ inputs.ccache-key }}
+        max-size: ${{ inputs.ccache-max-size }}
         extra-args: compiler_check=content
 
     - name: Get latest LineageOS filename

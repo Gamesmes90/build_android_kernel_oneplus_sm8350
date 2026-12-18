@@ -31,6 +31,7 @@ jobs:
         uses: ./.github/actions/setup-kernel-env
         with:
           branch: lineage-24.0
+          ccache-key: sm8350-ccache-bakasu-susfs-inline-hook
 
       - name: Get Release Tag
         env:
