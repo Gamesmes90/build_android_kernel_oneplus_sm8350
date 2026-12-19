@@ -69,6 +69,21 @@ jobs:
           bash scripts/init_ksu.sh susfs
           cd ..
 
+      - name: Build with KernelSU Next SUSFS
+        run: |
+          bash build.sh
+          mv build/kernel-oneplus-sm8350.zip build/kernel-oneplus-sm8350-${{ env.TAG }}-ksunsusfs.zip
+          # Delete KernelSU Next
+          rm -rf android_kernel_oneplus_sm8350/KernelSU-Next
+
+      - name: Initialize KernelSU Next
+        run: |
+          cd android_kernel_oneplus_sm8350
+          # Discard changes
+          git restore .
+          bash scripts/init_ksu.sh
+          cd ..
+
       - name: Build with KernelSU Next
         run: |
           bash build.sh
@@ -82,6 +97,7 @@ jobs:
           name: ${{ env.TAG }}
           files: |
             build/kernel-oneplus-sm8350-${{ env.TAG }}-ksun.zip
+            build/kernel-oneplus-sm8350-${{ env.TAG }}-ksunsusfs.zip
             build/kernel-oneplus-sm8350-${{ env.TAG }}-bakasu.zip
           body_path: android_kernel_oneplus_sm8350/.github/release_notes.txt
           generate_release_notes: true
